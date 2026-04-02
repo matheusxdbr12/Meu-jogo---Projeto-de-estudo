@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Diagnóstico - Folclore RPG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d0d0d;
+            color: #00ff00;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        h1 {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section {
+            margin: 20px 0;
+            border: 1px solid #00ff00;
+            padding: 15px;
+            border-radius: 3px;
+        }
+
+        .check {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 3px solid #444;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .check.ok {
+            border-left-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .check.error {
+            border-left-color: #ff0000;
+            color: #ff0000;
+        }
+
+        .check.warning {
+            border-left-color: #ffff00;
+            color: #ffff00;
+        }
+
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px 5px 10px 0;
+        }
+
+        button:hover {
+            background: #00aa00;
+        }
+
+        .summary {
+            background: rgba(0, 50, 0, 0.3);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 3px;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 5px;
+            border-radius: 2px;
+            color: #ffff00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Diagnóstico de Carregamento - Folclore RPG</h1>
+        
+        <div>
+            <button onclick="executarDiagnostico()">▶️ Executar Diagnóstico</button>
+            <button onclick="limparConsole()">🗑️ Limpar</button>
+        </div>
+
+        <div id="results"></div>
+
+        <div class="summary" id="summary" style="display: none;">
+            <h2>📊 Resumo</h2>
+            <div id="summary-content"></div>
+        </div>
+    </div>
+
+    <!-- IMPORTAR LÓGICA DE JOGO -->
+    <script src="./logic/player.js"></script>
+    <script src="./logic/combat.js"></script>
+    <script src="./logic/questSystem.js"></script>
+    <script src="./logic/saveSystem.js"></script>
+    <script src="./logic/reputationSystem.js"></script>
+    <script src="./logic/gameBridge.js"></script>
+
+    <script>
+        function limparConsole() {
+            document.getElementById("results").innerHTML = "";
+            document.getElementById("summary").style.display = "none";
+        }
+
+        function addCheck(name, ok, message = "") {
+            const resultsDiv = document.getElementById("results");
+            const checkDiv = document.createElement("div");
+            checkDiv.className = `check ${ok ? "ok" : "error"}`;
+            checkDiv.innerHTML = `${ok ? "✓" : "✗"} <strong>${name}</strong>${message ? ": " + message : ""}`;
+            resultsDiv.appendChild(checkDiv);
+            return ok;
+        }
+
+        function addWarning(name, message) {
+            const resultsDiv = document.getElementById("results");
+            const checkDiv = document.createElement("div");
+            checkDiv.className = "check warning";
+            checkDiv.innerHTML = `⚠ <strong>${name}</strong>: ${message}`;
+            resultsDiv.appendChild(checkDiv);
+        }
+
+        function executarDiagnostico() {
+            limparConsole();
+            let allOk = true;
+
+            const resultsDiv = document.getElementById("results");
+            
+            // Título
+            const title = document.createElement("h2");
+            title.textContent = "📦 Verificação de Sistemas";
+            title.style.color = "#ffff00";
+            title.style.marginTop = "20px";
+            title.style.borderBottom = "1px solid #ffff00";
+            title.style.paddingBottom = "10px";
+            resultsDiv.appendChild(title);
+
+            // Verificar cada sistema
+            console.log("Iniciando diagnóstico...");
+
+            // 1. Player
+            let ok1 = addCheck("Player.js", typeof Player !== "undefined", typeof Player !== "undefined" ? `versão: ${Player.toString().substring(0, 50)}...` : "NÃO CARREGADO");
+            allOk = allOk && ok1;
+
+            // 2. Combat
+            let ok2 = addCheck("Combat.js", typeof Combat !== "undefined");
+            allOk = allOk && ok2;
+
+            // 3. QuestSystem
+            let ok3 = addCheck("QuestSystem.js", typeof QuestSystem !== "undefined");
+            allOk = allOk && ok3;
+
+            // 4. SaveSystem
+            let ok4 = addCheck("SaveSystem.js", typeof SaveSystem !== "undefined");
+            allOk = allOk && ok4;
+
+            // 5. ReputationSystem
+            let ok5 = addCheck("ReputationSystem.js", typeof ReputationSystem !== "undefined");
+            allOk = allOk && ok5;
+
+            // 6. GameBridge
+            let ok6 = addCheck("GameBridge.js", typeof GameBridge !== "undefined");
+            allOk = allOk && ok6;
+
+            // Teste de Funcionalidade
+            const funcTitle = document.createElement("h2");
+            funcTitle.textContent = "⚙️ Testes de Funcionalidade";
+            funcTitle.style.color = "#ffff00";
+            funcTitle.style.marginTop = "20px";
+            funcTitle.style.borderBottom = "1px solid #ffff00";
+            funcTitle.style.paddingBottom = "10px";
+            resultsDiv.appendChild(funcTitle);
+
+            try {
+                const player = new Player("Teste", "Amazônia");
+                addCheck("Player instância", player.name === "Teste" && player.level === 1, `Nome: ${player.name}, Level: ${player.level}`);
+            } catch (e) {
+                addCheck("Player instância", false, e.message);
+                allOk = false;
+            }
+
+            try {
+                const qs = new QuestSystem();
+                addCheck("QuestSystem instância", qs.activeQuests !== undefined);
+            } catch (e) {
+                addCheck("QuestSystem instância", false, e.message);
+                allOk = false;
+            }
+
+            try {
+                const rs = new ReputationSystem();
+                addCheck("ReputationSystem instância", rs.factions !== undefined, `Facções: ${Object.keys(rs.factions).length}`);
+            } catch (e) {
+                addCheck("ReputationSystem instância", false, e.message);
+                allOk = false;
+            }
+
+            try {
+                const ss = new SaveSystem();
+                addCheck("SaveSystem instância", ss.storageKey !== undefined);
+            } catch (e) {
+                addCheck("SaveSystem instância", false, e.message);
+                allOk = false;
+            }
+
+            try {
+                const gb = new GameBridge();
+                addCheck("GameBridge instância", gb.eventListeners !== undefined);
+            } catch (e) {
+                addCheck("GameBridge instância", false, e.message);
+                allOk = false;
+            }
+
+            // localStorage
+            const storageTitle = document.createElement("h2");
+            storageTitle.textContent = "💾 localStorage";
+            storageTitle.style.color = "#ffff00";
+            storageTitle.style.marginTop = "20px";
+            storageTitle.style.borderBottom = "1px solid #ffff00";
+            storageTitle.style.paddingBottom = "10px";
+            resultsDiv.appendChild(storageTitle);
+
+            try {
+                const test = "test_" + Date.now();
+                localStorage.setItem(test, "ok");
+                const value = localStorage.getItem(test);
+                localStorage.removeItem(test);
+                addCheck("localStorage", value === "ok", "Funcional");
+            } catch (e) {
+                addWarning("localStorage", "Indisponível (modo privado?): " + e.message);
+            }
+
+            // Navegador
+            const browserTitle = document.createElement("h2");
+            browserTitle.textContent = "🌐 Ambiente";
+            browserTitle.style.color = "#ffff00";
+            browserTitle.style.marginTop = "20px";
+            browserTitle.style.borderBottom = "1px solid #ffff00";
+            browserTitle.style.paddingBottom = "10px";
+            resultsDiv.appendChild(browserTitle);
+
+            addCheck("User Agent", true, navigator.userAgent.substring(0, 50) + "...");
+            addCheck("URL", true, window.location.href);
+
+            // Resumo
+            const summaryDiv = document.getElementById("summary");
+            const summaryContent = document.getElementById("summary-content");
+            
+            if (allOk) {
+                summaryContent.innerHTML = `
+                    <p style="color: #00ff00; font-size: 1.2em;">✅ TUDO FUNCIONANDO!</p>
+                    <p>Todos os sistemas foram carregados corretamente.</p>
+                    <p>Você pode agora rodar:<br/>
+                       • <code>index.html</code> - para jogar<br/>
+                       • <code>test.html</code> - para rodar testes
+                    </p>
+                `;
+            } else {
+                summaryContent.innerHTML = `
+                    <p style="color: #ff0000; font-size: 1.2em;">❌ ERRO ENCONTRADO</p>
+                    <p>Verifique os erros acima. Possíveis causas:</p>
+                    <ul style="margin-left: 20px;">
+                        <li>Caminhos dos scripts incorretos</li>
+                        <li>Servidor web não rodando</li>
+                        <li>Arquivos não encontrados</li>
+                    </ul>
+                `;
+            }
+
+            summaryDiv.style.display = "block";
+
+            console.log("Diagnóstico concluído:", allOk);
+        }
+
+        // Rodar automaticamente ao carregar
+        window.addEventListener("load", () => {
+            console.log("🔍 Página de diagnóstico carregada");
+            executarDiagnostico();
+        });
+    </script>
+</body>
+</html>

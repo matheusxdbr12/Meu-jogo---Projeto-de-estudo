@@ -1,0 +1,23 @@
+{
+  "id": "boitatá",
+  "name": "Boitatá",
+  "type": "creature",
+  "biome": "Caatinga",
+  "description": "Serpente de fogo que protege os corpos d'água do sertão. Seus olhos brilham como labaredas.",
+  "level": 7,
+  "stats": {
+    "health": 120,
+    "damage": 18,
+    "defense": 12,
+    "xp_reward": 400
+  },
+  "dialogue": {
+    "first_meeting": "Você ousa se aproximar das águas sagradas do sertão?",
+    "in_combat": "Você será reduzido a cinzas!",
+    "defeated": "Tua força é... admirável...",
+    "quest_complete": "Proteja nossas águas. Você é digno de minha confiança."
+  },
+  "drops": [
+    "escama_boitatá"
+  ]
+}

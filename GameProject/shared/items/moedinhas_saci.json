@@ -1,0 +1,10 @@
+{
+  "id": "moedinhas_saci",
+  "name": "Moedas de Saci",
+  "type": "consumable",
+  "rarity": "raro",
+  "description": "Moedas travessamente roubadas pelo Saci. Dizem que trazem tanta sorte quanto azar.",
+  "stats": {
+    "luck": 10
+  }
+}

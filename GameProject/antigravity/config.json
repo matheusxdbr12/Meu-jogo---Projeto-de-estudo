@@ -1,0 +1,14 @@
+{
+  "worldConfig": {
+    "biomes": ["Amazônia", "Cerrado", "Caatinga"],
+    "initialBiome": "Amazônia",
+    "chunkSize": 10,
+    "streamingDistance": 2
+  },
+  "creatures": [
+    "Saci",
+    "Iara",
+    "Curupira"
+  ],
+  "version": "0.1.0"
+}

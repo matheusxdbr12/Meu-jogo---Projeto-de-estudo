@@ -1,0 +1,88 @@
+{
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "type": "forest",
+      "biome": "Amazônia",
+      "creatures": ["Curupira", "Saci"],
+      "items": ["fragmento_floresta"]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "river",
+      "biome": "Amazônia",
+      "creatures": ["Iara"],
+      "items": ["perola_iara"]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "grassland",
+      "biome": "Cerrado",
+      "creatures": ["Lobisomem"],
+      "items": ["pelo_lobisomem"]
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "type": "watercourse",
+      "biome": "Amazônia",
+      "creatures": ["Boto cor-de-rosa"],
+      "items": ["escala_boto"]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "village",
+      "biome": "Amazônia",
+      "creatures": [],
+      "items": ["pergaminho", "oleo_lamp"],
+      "npcs": ["Curandeira", "Vendedor"]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "savanna",
+      "biome": "Cerrado",
+      "creatures": ["Queimada entidade"],
+      "items": ["cinzas_magicas"]
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "type": "desert",
+      "biome": "Caatinga",
+      "creatures": ["Boitatá"],
+      "items": ["escama_boitatá"]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "oasis",
+      "biome": "Caatinga",
+      "creatures": [],
+      "items": ["agua_sagrada"],
+      "npcs": ["Protetor do Oásis"]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "cave",
+      "biome": "Caatinga",
+      "creatures": ["Mula-Sem-Cabeça"],
+      "items": ["crin_mula_magica"]
+    }
+  ],
+  "connections": [
+    { "from": [0, 0], "to": [1, 0], "cost": 1 },
+    { "from": [1, 0], "to": [2, 0], "cost": 2 },
+    { "from": [0, 0], "to": [0, 1], "cost": 1 },
+    { "from": [0, 1], "to": [1, 1], "cost": 1 },
+    { "from": [1, 1], "to": [2, 1], "cost": 2 },
+    { "from": [0, 1], "to": [0, 2], "cost": 3 },
+    { "from": [0, 2], "to": [1, 2], "cost": 1 },
+    { "from": [1, 2], "to": [2, 2], "cost": 1 }
+  ]
+}

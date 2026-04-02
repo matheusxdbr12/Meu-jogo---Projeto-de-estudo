@@ -1,0 +1,12 @@
+{
+  "id": "crin_mula_magica",
+  "name": "Crin da Mula-Sem-Cabeça",
+  "type": "material",
+  "rarity": "lendário",
+  "description": "Uma crin que ardia em chamas sagradas. Agora está fria, mas há magia nela ainda.",
+  "stats": {
+    "damage": 20,
+    "magic": 15,
+    "curse_resistance": 50
+  }
+}

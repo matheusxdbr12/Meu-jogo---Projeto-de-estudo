@@ -1,0 +1,11 @@
+{
+  "id": "escama_boitatá",
+  "name": "Escama do Boitatá",
+  "type": "material",
+  "rarity": "épico",
+  "description": "Uma escama incandescente do protetor das águas do sertão. Ainda emite calor sagrado.",
+  "stats": {
+    "damage": 12,
+    "fire_affinity": 50
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "saci_brincadeira",
+  "title": "As Travessuras do Saci",
+  "biome": "Amazônia",
+  "rewardFaction": "floresta",
+  "rewardFactionAmount": 75,
+  "steps": [
+    { "description": "Encontre 5 itens roubados pelo Saci", "type": "coleta", "targetId": "saci_stolen_item", "amount": 5 },
+    { "description": "Confronte o Saci na claro da floresta", "type": "dialogo", "targetId": "saci", "amount": 1 },
+    { "description": "Derrote 3 ilusões do Saci", "type": "combate", "targetId": "saci_illusion", "amount": 3 }
+  ],
+  "rewards": { "xp": 150, "item": "moedinhas_saci" }
+}

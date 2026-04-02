@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Folclore RPG - Testes Unitários</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #0d0d0d;
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        h1 {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #ffff00;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ffff00;
+            padding-bottom: 5px;
+        }
+
+        .test-group {
+            background: rgba(0, 50, 0, 0.3);
+            border-left: 3px solid #00ff00;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+
+        .test {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 2px solid #888;
+            border-radius: 2px;
+        }
+
+        .test.pass {
+            border-left-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .test.fail {
+            border-left-color: #ff0000;
+            color: #ff0000;
+        }
+
+        .test.pending {
+            border-left-color: #ffff00;
+            color: #ffff00;
+        }
+
+        .summary {
+            background: rgba(0, 100, 0, 0.2);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .stat {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 3px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+
+        .stat.pass {
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .stat.fail {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 5px;
+            border-radius: 2px;
+            color: #00ff00;
+        }
+
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px 5px 10px 0;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #00aa00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .progress-bar {
+            background: #000;
+            border: 1px solid #00ff00;
+            height: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00aa00);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: #000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Testes Unitários - Folclore RPG</h1>
+        
+        <div>
+            <button onclick="rodarTodosTestes()">▶️ Rodar Todos os Testes</button>
+            <button onclick="limparResults()">🗑️ Limpar Resultados</button>
+        </div>
+
+        <div id="results"></div>
+
+        <div class="summary" id="summary" style="display: none;">
+            <h2>📊 Resumo dos Testes</h2>
+            <div class="stats">
+                <div class="stat pass" id="stat-pass">✓ Passou: 0</div>
+                <div class="stat fail" id="stat-fail">✗ Falhou: 0</div>
+                <div class="stat" id="stat-total">Total: 0</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress" style="width: 0%;">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORTAR LÓGICA DE JOGO -->
+    <script src="./logic/player.js"></script>
+    <script src="./logic/combat.js"></script>
+    <script src="./logic/questSystem.js"></script>
+    <script src="./logic/saveSystem.js"></script>
+    <script src="./logic/reputationSystem.js"></script>
+    <script src="./logic/gameBridge.js"></script>
+
+    <!-- TESTES -->
+    <script>
+        let testResults = {
+            pass: 0,
+            fail: 0,
+            tests: []
+        };
+
+        function limparResults() {
+            testResults = { pass: 0, fail: 0, tests: [] };
+            document.getElementById("results").innerHTML = "";
+            document.getElementById("summary").style.display = "none";
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function assertEqual(actual, expected, message) {
+            if (actual !== expected) {
+                throw new Error(`${message} (esperado: ${expected}, obtido: ${actual})`);
+            }
+        }
+
+        function assertGreater(actual, expected, message) {
+            if (actual <= expected) {
+                throw new Error(`${message} (esperado > ${expected}, obtido: ${actual})`);
+            }
+        }
+
+        function teste(nome, fn) {
+            try {
+                fn();
+                testResults.pass++;
+                testResults.tests.push({ nome, status: "pass" });
+                adicionarResultado(nome, true, null);
+            } catch (error) {
+                testResults.fail++;
+                testResults.tests.push({ nome, status: "fail", erro: error.message });
+                adicionarResultado(nome, false, error.message);
+            }
+        }
+
+        function adicionarResultado(nome, success, erro) {
+            const resultsDiv = document.getElementById("results");
+            const testDiv = document.createElement("div");
+            testDiv.className = `test ${success ? "pass" : "fail"}`;
+            testDiv.innerHTML = success 
+                ? `✓ ${nome}`
+                : `✗ ${nome}: ${erro}`;
+            resultsDiv.appendChild(testDiv);
+        }
+
+        function atualizarSummary() {
+            const total = testResults.pass + testResults.fail;
+            const percentual = total === 0 ? 0 : (testResults.pass / total) * 100;
+
+            document.getElementById("stat-pass").textContent = `✓ Passou: ${testResults.pass}`;
+            document.getElementById("stat-fail").textContent = `✗ Falhou: ${testResults.fail}`;
+            document.getElementById("stat-total").textContent = `Total: ${total}`;
+            document.getElementById("progress").style.width = percentual + "%";
+            document.getElementById("progress").textContent = Math.round(percentual) + "%";
+            document.getElementById("summary").style.display = "block";
+        }
+
+        function rodarTodosTestes() {
+            limparResults();
+
+            // ========== TESTES DO PLAYER ==========
+            const testGroup1 = document.createElement("h2");
+            testGroup1.textContent = "🎮 Testes de Player";
+            document.getElementById("results").appendChild(testGroup1);
+
+            teste("Player - Criar jogador", () => {
+                const player = new Player("Herói", "Amazônia");
+                assert(player.name === "Herói", "Nome deve ser 'Herói'");
+                assert(player.level === 1, "Nível inicial deve ser 1");
+                assert(player.health === 100, "Saúde inicial deve ser 100");
+            });
+
+            teste("Player - Tomar dano", () => {
+                const player = new Player("Herói");
+                player.takeDamage(25);
+                assertEqual(player.health, 75, "Saúde deve ser 75");
+            });
+
+            teste("Player - Curar", () => {
+                const player = new Player("Herói");
+                player.takeDamage(50);
+                player.heal(30);
+                assertEqual(player.health, 80, "Saúde deve ser 80");
+            });
+
+            teste("Player - Ganhar XP e Level Up", () => {
+                const player = new Player("Herói");
+                player.addXp(100);
+                assertEqual(player.level, 2, "Deve subir para nível 2");
+                assertGreater(player.maxHealth, 100, "Max Health deve aumentar");
+            });
+
+            teste("Player - Adicionar item ao inventário", () => {
+                const player = new Player("Herói");
+                player.addItem("espada");
+                assertEqual(player.inventory.length, 1, "Inventário deve ter 1 item");
+                assert(player.inventory.includes("espada"), "Deve conter 'espada'");
+            });
+
+            teste("Player - Serializar e deserializar", () => {
+                const player1 = new Player("Herói", "Amazônia");
+                player1.level = 5;
+                player1.xp = 250;
+                
+                const json = player1.serialize();
+                const player2 = Player.deserialize(json);
+                
+                assertEqual(player2.name, "Herói", "Nome deve ser preservado");
+                assertEqual(player2.level, 5, "Nível deve ser preservado");
+                assertEqual(player2.xp, 250, "XP deve ser preservado");
+            });
+
+            // ========== TESTES DE COMBATE ==========
+            const testGroup2 = document.createElement("h2");
+            testGroup2.textContent = "⚔️ Testes de Combate";
+            document.getElementById("results").appendChild(testGroup2);
+
+            teste("Combat - Inicializar combate", () => {
+                const player = new Player("Herói");
+                const enemy = { name: "Inimigo", health: 50, takeDamage: function(dmg) { this.health -= dmg; } };
+                const combat = new Combat(player, enemy);
+                assert(combat.round === 0, "Round inicial deve ser 0");
+                assert(combat.log.length === 0, "Log deve estar vazio");
+            });
+
+            teste("Combat - Calcular dano", () => {
+                const player = new Player("Herói");
+                player.stats = { damage: 10 };
+                const enemy = { stats: { defense: 5 }, health: 100, takeDamage: function(dmg) { this.health -= dmg; } };
+                const combat = new Combat(player, enemy);
+                const damage = combat.calculateDamage(player, enemy);
+                assertGreater(damage, 0, "Dano deve ser maior que 0");
+            });
+
+            teste("Combat - Executar rodada", () => {
+                const player = new Player("Herói");
+                const enemy = { name: "Inimigo", health: 100, maxHealth: 100, takeDamage: function(dmg) { this.health -= dmg; }, stats: { defense: 2 } };
+                const combat = new Combat(player, enemy);
+                const result = combat.executeRound();
+                assert(result.success, "Rodada deve ser bem-sucedida");
+                assertGreater(combat.round, 0, "Round deve ter aumentado");
+            });
+
+            // ========== TESTES DE SISTEMA DE QUESTS ==========
+            const testGroup3 = document.createElement("h2");
+            testGroup3.textContent = "📜 Testes de Sistema de Quests";
+            document.getElementById("results").appendChild(testGroup3);
+
+            teste("QuestSystem - Registrar quest", () => {
+                const qs = new QuestSystem();
+                qs.registerQuestTemplate({ id: "test", title: "Test Quest", biome: "Amazônia", steps: [], rewards: {} });
+                assert(qs.questLibrary["test"] !== undefined, "Quest deve estar registrada");
+            });
+
+            teste("QuestSystem - Iniciar quest", () => {
+                const qs = new QuestSystem();
+                qs.registerQuestTemplate({ id: "test", title: "Test Quest", biome: "Amazônia", steps: [{ description: "Teste" }], rewards: { xp: 100 } });
+                const result = qs.startQuest("test");
+                assert(result.success, "Quest deve ser iniciada");
+                assert(qs.activeQuests["test"] !== undefined, "Quest deve estar ativa");
+            });
+
+            teste("QuestSystem - Completar quest", () => {
+                const qs = new QuestSystem();
+                qs.registerQuestTemplate({ 
+                    id: "test", 
+                    title: "Test", 
+                    biome: "Amazônia", 
+                    steps: [{ description: "Colete 1 item", amount: 1 }], 
+                    rewards: { xp: 100 } 
+                });
+                qs.startQuest("test");
+                qs.completeStep("test", 0, 1);
+                const result = qs.completeQuest("test");
+                assert(result.success, "Quest deve ser completada");
+                assert(qs.completedQuests.includes("test"), "Quest deve estar no histórico");
+            });
+
+            // ========== TESTES DE SISTEMA DE REPUTAÇÃO ==========
+            const testGroup4 = document.createElement("h2");
+            testGroup4.textContent = "🏆 Testes de Sistema de Reputação";
+            document.getElementById("results").appendChild(testGroup4);
+
+            teste("ReputationSystem - Adicionar reputação", () => {
+                const rs = new ReputationSystem();
+                const result = rs.addReputation("floresta", 50);
+                assert(result.success, "Deve adicionar reputação");
+                assertEqual(rs.factions.floresta.reputation, 50, "Reputação deve ser 50");
+            });
+
+            teste("ReputationSystem - Obter rank", () => {
+                const rs = new ReputationSystem();
+                rs.addReputation("floresta", 100);
+                const rank = rs.getRank("floresta");
+                assert(rank.title !== undefined, "Rank deve ter título");
+            });
+
+            teste("ReputationSystem - Acessar conteúdo com reputação", () => {
+                const rs = new ReputationSystem();
+                rs.addReputation("floresta", 100);
+                const result = rs.canAccessContent("floresta", 50);
+                assert(result.hasAccess, "Deve ter acesso com 100 reputação");
+            });
+
+            teste("ReputationSystem - Remover reputação", () => {
+                const rs = new ReputationSystem();
+                rs.addReputation("floresta", 100);
+                rs.removeReputation("floresta", 30);
+                assertEqual(rs.factions.floresta.reputation, 70, "Reputação deve ser 70");
+            });
+
+            // ========== TESTES DE SAVE SYSTEM ==========
+            const testGroup5 = document.createElement("h2");
+            testGroup5.textContent = "💾 Testes de Save System";
+            document.getElementById("results").appendChild(testGroup5);
+
+            teste("SaveSystem - Salvar jogo", () => {
+                const ss = new SaveSystem();
+                const result = ss.save({ version: "0.1.0", playerData: {}, questData: [] });
+                assert(result.success, "Deve salvar com sucesso");
+            });
+
+            teste("SaveSystem - Carregar jogo", () => {
+                const ss = new SaveSystem();
+                ss.save({ version: "0.1.0", playerData: { name: "Herói" }, questData: [] });
+                const result = ss.load();
+                assert(result.success, "Deve carregar com sucesso");
+                assert(result.gameState.playerData.name === "Herói", "Dados devem ser preservados");
+            });
+
+            // ========== TESTES DE GAME BRIDGE ==========
+            const testGroup6 = document.createElement("h2");
+            testGroup6.textContent = "🌉 Testes de GameBridge";
+            document.getElementById("results").appendChild(testGroup6);
+
+            teste("GameBridge - Registrar evento", () => {
+                const gb = new GameBridge();
+                let eventCalled = false;
+                gb.on("test_event", () => { eventCalled = true; });
+                gb.emit("test_event", {});
+                assert(eventCalled, "Evento deve ser chamado");
+            });
+
+            teste("GameBridge - Múltiplos listeners", () => {
+                const gb = new GameBridge();
+                let count = 0;
+                gb.on("test_event", () => { count++; });
+                gb.on("test_event", () => { count++; });
+                gb.emit("test_event", {});
+                assertEqual(count, 2, "Ambos listeners devem ser chamados");
+            });
+
+            atualizarSummary();
+        }
+
+        // Rodar testes automaticamente ao carregar
+        window.addEventListener("load", () => {
+            rodarTodosTestes();
+        });
+    </script>
+</body>
+</html>

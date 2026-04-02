@@ -1,0 +1,10 @@
+{
+  "id": "cachaca",
+  "name": "Cachaça",
+  "type": "consumable",
+  "rarity": "comum",
+  "description": "Uma garrafa de cachaça de qualidade. Apreciada por criaturas folclóricas.",
+  "stats": {
+    "hp": 20
+  }
+}

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Folclore RPG - Elite 2.5D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e74c3c;
+            --secondary: #3498db;
+            --accent: #f39c12;
+            --dark: #1a1a1a;
+            --darker: #0d0d0d;
+            --light: #ecf0f1;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #2c3e50 100%);
+            color: var(--light);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            height: 100vh;
+            gap: 1px;
+            background: rgba(0,0,0,0.5);
+        }
+
+        /* ====== PAINEL ESQUERDO: STATS ====== */
+        .left-panel {
+            background: linear-gradient(135deg, rgba(52, 73, 94, 0.95) 0%, rgba(44, 62, 80, 0.95) 100%);
+            border-right: 2px solid var(--primary);
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        /* ====== PAINEL CENTRAL: JOGO ====== */
+        .center-panel {
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.98) 0%, rgba(52, 73, 94, 0.98) 100%);
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-header {
+            background: rgba(0,0,0,0.4);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-header h1 {
+            font-size: 1.5em;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+        }
+
+        .game-viewport {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(44, 62, 80, 0.5) 0%, rgba(52, 73, 94, 0.7) 100%);
+        }
+
+        #gameCanvas {
+            display: block;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 30px rgba(231, 76, 60, 0.2));
+        }
+
+        .minimap-container {
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-top: 2px solid var(--primary);
+            height: 120px;
+        }
+
+        #minimapCanvas {
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--accent);
+            border-radius: 3px;
+        }
+
+        /* ====== PAINEL DIREITO: UI ====== */
+        .right-panel {
+            background: linear-gradient(135deg, rgba(52, 73, 94, 0.95) 0%, rgba(44, 62, 80, 0.95) 100%);
+            border-left: 2px solid var(--primary);
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        /* ====== COMPONENTS ====== */
+        .stat-card {
+            background: rgba(41, 50, 65, 0.8);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(231, 76, 60, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+        }
+
+        .stat-bar {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid var(--secondary);
+            border-radius: 4px;
+            height: 24px;
+            margin: 8px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), #2ecc71);
+            transition: width 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stat-fill.danger {
+            background: linear-gradient(90deg, #c0392b, var(--primary));
+        }
+
+        .stat-fill.warning {
+            background: linear-gradient(90deg, #e67e22, var(--accent));
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            color: var(--primary);
+            margin: 20px 0 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .button {
+            background: linear-gradient(135deg, var(--primary), #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .faction-badge {
+            background: rgba(41, 50, 65, 0.8);
+            border-left: 4px solid var(--accent);
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 3px;
+        }
+
+        .faction-name {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .faction-bar {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--accent);
+            border-radius: 3px;
+            height: 18px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .faction-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9b59b6, #8e44ad);
+            transition: width 0.4s ease;
+        }
+
+        .faction-rank {
+            color: var(--accent);
+            font-size: 0.8em;
+        }
+
+        .npc-card {
+            background: rgba(41, 50, 65, 0.8);
+            border: 2px solid var(--secondary);
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .npc-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.2);
+        }
+
+        .npc-name {
+            color: var(--light);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .npc-hp {
+            font-size: 0.85em;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .btn-fight {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-fight:hover {
+            transform: scale(1.05);
+        }
+
+        .log-item {
+            background: rgba(0,0,0,0.4);
+            border-left: 3px solid var(--secondary);
+            padding: 8px;
+            margin: 5px 0;
+            font-size: 0.85em;
+            border-radius: 2px;
+            animation: slideInLog 0.3s ease-out;
+        }
+
+        .log-item.success {
+            border-left-color: var(--success);
+            color: #2ecc71;
+        }
+
+        .log-item.danger {
+            border-left-color: var(--primary);
+            color: #ec7063;
+        }
+
+        .log-item.warning {
+            border-left-color: var(--accent);
+            color: #f5b041;
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLog {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* ====== SCROLLBAR ====== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 1200px) {
+            .game-container {
+                grid-template-columns: 250px 1fr 300px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+
+            .left-panel, .right-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- PAINEL ESQUERDO -->
+        <div class="left-panel">
+            <div class="stat-card">
+                <div class="stat-label">⚔️ Nível</div>
+                <div class="stat-value" id="playerLevel">1</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">⭐ Experiência</div>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="xpBar" style="width: 0%;">0%</div>
+                </div>
+                <div style="font-size: 0.8em; color: var(--accent);" id="xpText">0 / 100 XP</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">❤️ Saúde</div>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="healthBar" style="width: 100%;">100/100</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">🎒 Inventário</div>
+                <div class="stat-value" id="inventoryCount">0</div>
+                <div style="font-size: 0.8em; color: var(--accent); margin-top: 8px;">Itens portados</div>
+            </div>
+
+            <button class="button" onclick="gameManager.playerCurar()">💚 Curar (+20 HP)</button>
+            <button class="button" onclick="gameManager.playerGanharXP()">⭐ Ganhar XP (+50)</button>
+
+            <div class="stat-card">
+                <div class="stat-label">🌍 Bioma Atual</div>
+                <div style="font-size: 1.1em; color: var(--primary); margin-top: 8px;" id="biomeDisplay">Amazônia</div>
+            </div>
+
+            <div class="section-title">⚙️ Ações</div>
+            <button class="button" onclick="gameManager.novoJogo()">🎮 Novo Jogo</button>
+            <button class="button" onclick="gameManager.salvarJogo()">💾 Salvar</button>
+            <button class="button" onclick="gameManager.carregarJogo()">📂 Carregar</button>
+        </div>
+
+        <!-- PAINEL CENTRAL -->
+        <div class="center-panel">
+            <div class="game-header">
+                <h1>🎮 Folclore RPG - Elite 2.5D</h1>
+                <span style="color: var(--accent); font-size: 0.9em;" id="timeDisplay">00:00</span>
+            </div>
+
+            <div class="game-viewport">
+                <canvas id="gameCanvas" width="800" height="500"></canvas>
+            </div>
+
+            <div class="minimap-container">
+                <canvas id="minimapCanvas" width="300" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- PAINEL DIREITO -->
+        <div class="right-panel">
+            <div class="section-title">🏆 Reputação</div>
+            <div id="reputationContainer"></div>
+
+            <div class="section-title">📜 Quest Ativa</div>
+            <div id="questContainer" style="background: rgba(41, 50, 65, 0.8); border: 2px solid var(--accent); border-radius: 6px; padding: 12px; margin: 8px 0;">
+                <div style="font-style: italic; color: var(--accent);">Nenhuma quest ativa</div>
+            </div>
+
+            <button class="button" onclick="gameManager.iniciarQuestExemplo()">📜 Iniciar Quest</button>
+
+            <div class="section-title">🧌 Criaturas Conhecidas</div>
+            <div id="npcsContainer"></div>
+
+            <div class="section-title">📋 Log da Sessão</div>
+            <div id="logContainer" style="height: 150px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 4px; padding: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- IMPORTAR LÓGICA DE JOGO -->
+    <script src="./logic/player.js"></script>
+    <script src="./logic/combat.js"></script>
+    <script src="./logic/questSystem.js"></script>
+    <script src="./logic/saveSystem.js"></script>
+    <script src="./logic/reputationSystem.js"></script>
+    <script src="./logic/gameBridge.js"></script>
+
+    <script>
+        /**
+         * 🎮 Sistema 2.5D Isométrico para Folclore RPG
+         * Renderização em Canvas com animações suaves
+         */
+
+        class IsometricRenderer {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.tileWidth = 64;
+                this.tileHeight = 32;
+                this.camera = { x: 0, y: 0 };
+                this.time = 0;
+            }
+
+            // Converter coordenadas grid para isométrico
+            gridToIso(x, y) {
+                const isX = (x - y) * (this.tileWidth / 2);
+                const isY = (x + y) * (this.tileHeight / 2);
+                return { x: isX, y: isY };
+            }
+
+            // Desenhar tile
+            drawTile(gridX, gridY, type, time) {
+                const iso = this.gridToIso(gridX, gridY);
+                const screenX = this.canvas.width / 2 + iso.x + this.camera.x;
+                const screenY = this.canvas.height / 2 - 50 + iso.y + this.camera.y;
+
+                // Cores dos biomas
+                const colors = {
+                    forest: '#2ecc71',
+                    water: '#3498db',
+                    grass: '#f1c40f',
+                    desert: '#e67e22',
+                    mountain: '#95a5a6'
+                };
+
+                const color = colors[type] || colors.grass;
+
+                // Desenhar losango isométrico
+                this.ctx.fillStyle = color;
+                this.ctx.globalAlpha = 0.8;
+                this.ctx.beginPath();
+                this.ctx.moveTo(screenX, screenY);
+                this.ctx.lineTo(screenX + this.tileWidth / 2, screenY + this.tileHeight / 2);
+                this.ctx.lineTo(screenX, screenY + this.tileHeight);
+                this.ctx.lineTo(screenX - this.tileWidth / 2, screenY + this.tileHeight / 2);
+                this.ctx.closePath();
+                this.ctx.fill();
+
+                // Borda
+                this.ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                this.ctx.lineWidth = 1;
+                this.ctx.globalAlpha = 1;
+                this.ctx.stroke();
+            }
+
+            // Desenhar personagem
+            drawCharacter(gridX, gridY, emoji, time) {
+                const iso = this.gridToIso(gridX, gridY);
+                const screenX = this.canvas.width / 2 + iso.x + this.camera.x;
+                const screenY = this.canvas.height / 2 - 50 + iso.y + this.camera.y - 30;
+
+                // Efeito flutuante
+                const float = Math.sin(time * 0.005) * 5;
+
+                // Sombra
+                this.ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                this.ctx.beginPath();
+                this.ctx.ellipse(screenX, screenY + 35, 20, 8, 0, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Glow
+                this.ctx.fillStyle = 'rgba(231, 76, 60, 0.1)';
+                this.ctx.beginPath();
+                this.ctx.arc(screenX, screenY + float, 40, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Personagem
+                this.ctx.font = 'bold 40px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText(emoji, screenX, screenY + float);
+            }
+
+            // Desenhar mapa completo
+            render(playerPos, npcPositions, time) {
+                this.time = time;
+
+                // Fundo gradiente
+                const grad = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+                grad.addColorStop(0, '#344c62');
+                grad.addColorStop(1, '#2c3e50');
+                this.ctx.fillStyle = grad;
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Desenhar grid de tiles
+                const biomeMap = [
+                    ['forest', 'forest', 'grass'],
+                    ['water', 'forest', 'desert'],
+                    ['mountain', 'grass', 'desert']
+                ];
+
+                const tileEmojis = {
+                    forest: '🌿',
+                    water: '💧',
+                    grass: '🌾',
+                    desert: '🌄',
+                    mountain: '⛰️'
+                };
+
+                for (let y = 0; y < 3; y++) {
+                    for (let x = 0; x < 3; x++) {
+                        const type = biomeMap[y][x];
+                        this.drawTile(x, y, type, time);
+                    }
+                }
+
+                // Desenhar NPCs
+                for (const npc of npcPositions) {
+                    this.drawCharacter(npc.x, npc.y, npc.emoji, time);
+                }
+
+                // Desenhar player (com animação)
+                this.drawCharacter(playerPos.x, playerPos.y, '🧑', time);
+
+                // Lights e efeitos
+                this.drawLighting(time);
+            }
+
+            drawLighting(time) {
+                // Efeito de luz dinâmica (simulado)
+                const lightX = this.canvas.width / 2 + Math.sin(time * 0.002) * 100;
+                const lightY = this.canvas.height / 2 + Math.cos(time * 0.002) * 50;
+
+                const grad = this.ctx.createRadialGradient(lightX, lightY, 0, lightX, lightY, 300);
+                grad.addColorStop(0, 'rgba(255, 200, 0, 0.1)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+                this.ctx.fillStyle = grad;
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            }
+        }
+
+        class MinimapRenderer {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+            }
+
+            render(playerPos) {
+                const ctx = this.ctx;
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                const cellWidth = this.canvas.width / 3;
+                const cellHeight = this.canvas.height / 3;
+
+                // Grid
+                ctx.strokeStyle = '#f39c12';
+                ctx.lineWidth = 1;
+                for (let i = 0; i <= 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(i * cellWidth, 0);
+                    ctx.lineTo(i * cellWidth, this.canvas.height);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, i * cellHeight);
+                    ctx.lineTo(this.canvas.width, i * cellHeight);
+                    ctx.stroke();
+                }
+
+                // Player no mapa
+                const px = (playerPos.x + 0.5) * cellWidth;
+                const py = (playerPos.y + 0.5) * cellHeight;
+
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Borda
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(1, 1, this.canvas.width - 2, this.canvas.height - 2);
+            }
+        }
+
+        /**
+         * Manager Principal do Jogo
+         */
+        class GameManager {
+            constructor() {
+                this.player = null;
+                this.questSystem = null;
+                this.repSystem = null;
+                this.saveSystem = null;
+                this.gameBridge = null;
+
+                this.renderer = new IsometricRenderer(document.getElementById('gameCanvas'));
+                this.minimapRenderer = new MinimapRenderer(document.getElementById('minimapCanvas'));
+
+                this.npcPositions = [
+                    { x: 0, y: 1, emoji: '🕷️', name: 'Saci' },
+                    { x: 1, y: 0, emoji: '🧜', name: 'Iara' },
+                    { x: 2, y: 2, emoji: '🔥', name: 'Curupira' }
+                ];
+
+                this.logs = [];
+                this.startTime = Date.now();
+                this.gameLoopId = null;
+            }
+
+            inicializar() {
+                // Carregar jogo existente se houver
+                this.saveSystem = new SaveSystem();
+                const saved = this.saveSystem.load();
+
+                if (saved.success) {
+                    this.player = Player.deserialize(saved.gameState.playerData);
+                    this.adicionarLog('📂 Jogo carregado!', 'success');
+                } else {
+                    this.novoJogo();
+                }
+
+                this.questSystem = new QuestSystem();
+                this.repSystem = new ReputationSystem();
+                this.gameBridge = new GameBridge();
+
+                // Registrar quest exemplo
+                this.questSystem.registerQuestTemplate({
+                    id: "curupira_ajuda",
+                    title: "O Enigma do Curupira",
+                    biome: "Amazônia",
+                    steps: [
+                        { description: "Encontre a pegada virada para trás", type: "coleta", targetId: "pegada", amount: 1 },
+                        { description: "Derrote os caçadores ilegais", type: "combate", targetId: "cacador", amount: 3 },
+                        { description: "Ofereça cachaça ao Curupira", type: "entrega", targetId: "cachaca", amount: 1 }
+                    ],
+                    rewards: { xp: 200, item: "fragmento_floresta" }
+                });
+
+                this.iniciarLoopJogo();
+                this.atualizarUI();
+            }
+
+            novoJogo() {
+                this.player = new Player("Aventureiro", "Amazônia");
+                this.adicionarLog('✨ Novo jogo criado!', 'success');
+            }
+
+            iniciarLoopJogo() {
+                let lastTime = 0;
+                const gameLoop = (time) => {
+                    if (!lastTime) lastTime = time;
+                    const deltaTime = time - lastTime;
+                    lastTime = time;
+
+                    // Renderizar
+                    const playerGridPos = { x: 1, y: 1 };
+                    this.renderer.render(playerGridPos, this.npcPositions, time);
+                    this.minimapRenderer.render(playerGridPos);
+
+                    // Atualizar UI
+                    this.atualizarUI();
+
+                    this.gameLoopId = requestAnimationFrame(gameLoop);
+                };
+
+                this.gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            playerCurar() {
+                this.player.heal(20);
+                this.adicionarLog(`💚 Você se curou! HP: ${this.player.health}/${this.player.maxHealth}`, 'success');
+            }
+
+            playerGanharXP() {
+                const result = this.player.addXp(50);
+                this.adicionarLog('⭐ +50 XP!', 'success');
+                if (result.leveledUp) {
+                    this.adicionarLog(`🎉 Level Up! Nível ${this.player.level}!`, 'success');
+                }
+            }
+
+            iniciarQuestExemplo() {
+                const result = this.questSystem.startQuest("curupira_ajuda");
+                if (result.success) {
+                    this.adicionarLog(`📜 Quest iniciada: ${result.quest.title}`, 'success');
+                } else {
+                    this.adicionarLog(`❌ ${result.error}`, 'danger');
+                }
+            }
+
+            salvarJogo() {
+                const gameData = {
+                    version: "0.3.0",
+                    playerData: this.player.serialize(),
+                    questData: this.questSystem.getActiveQuests(),
+                    inventoryData: this.player.inventory
+                };
+                this.saveSystem.save(gameData);
+                this.adicionarLog('💾 Jogo salvo!', 'success');
+            }
+
+            carregarJogo() {
+                const result = this.saveSystem.load();
+                if (result.success) {
+                    this.player = Player.deserialize(result.gameState.playerData);
+                    this.adicionarLog('📂 Jogo carregado!', 'success');
+                } else {
+                    this.adicionarLog('❌ Nenhum save encontrado', 'danger');
+                }
+            }
+
+            adicionarLog(message, type = 'info') {
+                const now = new Date();
+                const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                this.logs.unshift({ message, type, time });
+                if (this.logs.length > 20) this.logs.pop();
+
+                this.atualizarLogUI();
+            }
+
+            atualizarLogUI() {
+                const logContainer = document.getElementById('logContainer');
+                logContainer.innerHTML = this.logs.map(log => 
+                    `<div class="log-item ${log.type}"><small>[${log.time}]</small> ${log.message}</div>`
+                ).join('');
+                logContainer.scrollTop = 0;
+            }
+
+            atualizarUI() {
+                // Atualizar stats
+                document.getElementById('playerLevel').textContent = this.player.level;
+                document.getElementById('inventoryCount').textContent = this.player.inventory.length;
+                document.getElementById('biomeDisplay').textContent = this.player.biome;
+
+                // XP bar
+                const xpProgress = (this.player.xp % 100) / 100 * 100;
+                const xpBar = document.getElementById('xpBar');
+                xpBar.style.width = xpProgress + '%';
+                xpBar.textContent = Math.round(xpProgress) + '%';
+                document.getElementById('xpText').textContent = `${this.player.xp % 100} / 100 XP`;
+
+                // Health bar
+                const healthPercent = (this.player.health / this.player.maxHealth) * 100;
+                const healthBar = document.getElementById('healthBar');
+                healthBar.style.width = healthPercent + '%';
+                healthBar.classList.toggle('danger', healthPercent < 30);
+                healthBar.textContent = `${this.player.health}/${this.player.maxHealth}`;
+
+                // Reputação
+                const repContainer = document.getElementById('reputationContainer');
+                const allReps = this.repSystem.getAllReputation();
+                repContainer.innerHTML = Object.entries(allReps).map(([key, rep]) => `
+                    <div class="faction-badge">
+                        <div class="faction-name">${rep.name}</div>
+                        <div class="faction-bar">
+                            <div class="faction-fill" style="width: ${rep.progress}%"></div>
+                        </div>
+                        <div class="faction-rank">${rep.rank.title}</div>
+                    </div>
+                `).join('');
+
+                // NPCs
+                const npcsContainer = document.getElementById('npcsContainer');
+                npcsContainer.innerHTML = this.npcPositions.map(npc => `
+                    <div class="npc-card">
+                        <div class="npc-name">${npc.emoji} ${npc.name}</div>
+                        <button class="btn-fight" onclick="gameManager.adicionarLog('⚔️ Iniciou combate com ${npc.name}!', 'warning')">⚔️ Lutar</button>
+                    </div>
+                `).join('');
+
+                // Tempo
+                const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                const mins = Math.floor(elapsed / 60);
+                const secs = elapsed % 60;
+                document.getElementById('timeDisplay').textContent = 
+                    `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+        }
+
+        // Inicializar quando página carregar
+        let gameManager;
+        window.addEventListener('load', () => {
+            gameManager = new GameManager();
+            gameManager.inicializar();
+            console.log('✅ Folclore RPG Elite 2.5D carregado!');
+        });
+    </script>
+</body>
+</html>

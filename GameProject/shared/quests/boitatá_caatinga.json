@@ -1,0 +1,13 @@
+{
+  "id": "boitatá_caatinga",
+  "title": "O Fogo do Boitatá",
+  "biome": "Caatinga",
+  "rewardFaction": "caatinga",
+  "rewardFactionAmount": 90,
+  "steps": [
+    { "description": "Sobreviva a 3 noites no deserto da Caatinga", "type": "coleta", "targetId": "noites_deserto", "amount": 3 },
+    { "description": "Colete essência do fogo de 5 plantas selvagens", "type": "coleta", "targetId": "essencia_fogo", "amount": 5 },
+    { "description": "Encontre o Boitatá e prove sua bravura", "type": "combate", "targetId": "boitatá_pequeno", "amount": 1 }
+  ],
+  "rewards": { "xp": 175, "item": "escama_boitatá" }
+}

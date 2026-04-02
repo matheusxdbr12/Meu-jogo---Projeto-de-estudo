@@ -1,0 +1,23 @@
+{
+  "id": "curupira",
+  "name": "Curupira",
+  "type": "creature",
+  "biome": "Amazônia",
+  "description": "O protetor da floresta com pés virados para trás e cabelos em chamas.",
+  "level": 5,
+  "stats": {
+    "health": 80,
+    "damage": 12,
+    "defense": 8,
+    "xp_reward": 250
+  },
+  "dialogue": {
+    "first_meeting": "Quem invade a floresta? Eu sou o Curupira, protetor destas matas sagradas!",
+    "in_combat": "Você não escapará das chamas da floresta!",
+    "defeated": "Você... você é mais forte que parecia...",
+    "quest_complete": "Por proteger meu lar, aceita minha bênção."
+  },
+  "drops": [
+    "fragmento_floresta"
+  ]
+}

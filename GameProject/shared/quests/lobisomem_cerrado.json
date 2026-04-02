@@ -1,0 +1,13 @@
+{
+  "id": "lobisomem_cerrado",
+  "title": "De Dia Homem, À Noite Besta",
+  "biome": "Cerrado",
+  "rewardFaction": "noites",
+  "rewardFactionAmount": 85,
+  "steps": [
+    { "description": "Encontre pistas sobre o Lobisomem durante o dia", "type": "coleta", "targetId": "pista_dia", "amount": 3 },
+    { "description": "Observe o Lobisomem transformando à noite", "type": "dialogo", "targetId": "lobisomem", "amount": 1 },
+    { "description": "Ajude o Lobisomem a aceitar sua maldição", "type": "dialogo", "targetId": "lobisomem_humano", "amount": 1 }
+  ],
+  "rewards": { "xp": 160, "item": "pelo_lobisomem" }
+}

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Folclore RPG - Teste de Jogo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            grid-auto-rows: auto;
+        }
+
+        .panel {
+            background: rgba(52, 73, 94, 0.9);
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel h2 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 10px;
+        }
+
+        .panel h3 {
+            color: #f39c12;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .stat-bar {
+            background: #2c3e50;
+            border: 1px solid #7f8c8d;
+            border-radius: 4px;
+            height: 20px;
+            margin: 8px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: white;
+        }
+
+        .stat-fill.danger {
+            background: linear-gradient(90deg, #c0392b, #e74c3c);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #bdc3c7;
+            margin-bottom: 3px;
+        }
+
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #c0392b;
+        }
+
+        button:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .quest-item {
+            background: rgba(41, 50, 65, 0.8);
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+
+        .quest-item.completed {
+            border-left-color: #27ae60;
+            opacity: 0.6;
+        }
+
+        .npc-card {
+            background: rgba(41, 50, 65, 0.8);
+            border: 1px solid #9b59b6;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+
+        .reputation-faction {
+            background: rgba(41, 50, 65, 0.8);
+            border: 1px solid #f39c12;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+
+        .faction-rank {
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .log {
+            border-left: 3px solid #3498db;
+            padding-left: 10px;
+            margin: 5px 0;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .log.success {
+            border-left-color: #27ae60;
+            color: #2ecc71;
+        }
+
+        .log.danger {
+            border-left-color: #e74c3c;
+            color: #ec7063;
+        }
+
+        .log.info {
+            border-left-color: #3498db;
+            color: #85c1e2;
+        }
+
+        .log.warn {
+            border-left-color: #f39c12;
+            color: #f5b041;
+        }
+
+        h1 {
+            grid-column: 1 / -1;
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(41, 50, 65, 0.8);
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid #7f8c8d;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .stat-name {
+            font-size: 0.8em;
+            color: #95a5a6;
+        }
+
+        #log-container {
+            height: 300px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #7f8c8d;
+        }
+
+        .world-map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .biome {
+            background: rgba(41, 50, 65, 0.8);
+            border: 2px solid #3498db;
+            padding: 15px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .biome:hover {
+            border-color: #f39c12;
+            background: rgba(52, 73, 94, 0.9);
+        }
+
+        .biome-name {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 8px;
+        }
+
+        .biome-creatures {
+            font-size: 0.8em;
+            color: #95a5a6;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Folclore RPG - Teste Alpha</h1>
+
+    <div class="container">
+        <!-- PAINEL ESQUERDO: Status do Jogador -->
+        <div class="panel">
+            <h2>👤 Jogador</h2>
+            <div class="button-group">
+                <button onclick="criarJogador()">Novo Jogo</button>
+                <button onclick="salvarJogo()">Salvar</button>
+                <button onclick="carregarJogo()">Carregar</button>
+            </div>
+
+            <h3>Status</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-name">Nível</div>
+                    <div class="stat-value" id="player-level">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-name">XP</div>
+                    <div class="stat-value" id="player-xp">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-name">Vida</div>
+                    <div class="stat-value" id="player-health">100</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-name">Inventário</div>
+                    <div class="stat-value" id="player-inventory">0</div>
+                </div>
+            </div>
+
+            <h3>Saúde</h3>
+            <div class="stat-bar">
+                <div class="stat-fill" id="health-bar" style="width: 100%;"></div>
+            </div>
+
+            <h3>Ações</h3>
+            <div class="button-group">
+                <button onclick="jogadorCurar()">Curar (+20 HP)</button>
+                <button onclick="jogadorAumXp()">Ganhar XP (+50)</button>
+            </div>
+
+            <h3>Bioma Atual</h3>
+            <div style="background: rgba(41, 50, 65, 0.8); padding: 10px; border-radius: 4px; margin-top: 10px;">
+                <div id="current-biome">Amazônia</div>
+            </div>
+        </div>
+
+        <!-- PAINEL CENTRAL: Quests e Combate -->
+        <div class="panel">
+            <h2>⚔️ Ação</h2>
+
+            <h3>Quests Ativas</h3>
+            <div id="quests-container">
+                <div style="color: #95a5a6; font-style: italic;">Nenhuma quest ativa</div>
+            </div>
+
+            <button onclick="combarComNPC('curupira')" style="width: 100%; margin-top: 15px;">⚔️ Lutar com Criatura</button>
+
+            <h3>Diálogo</h3>
+            <div id="dialog-container" style="background: rgba(41, 50, 65, 0.8); padding: 10px; border-radius: 4px; min-height: 60px; margin: 10px 0;">
+                <div style="color: #95a5a6; font-style: italic;">Nenhum diálogo ativo</div>
+            </div>
+
+            <h3>Mundo</h3>
+            <div class="world-map" id="world-map"></div>
+
+            <h3>Log da Sessão</h3>
+            <div id="log-container"></div>
+        </div>
+
+        <!-- PAINEL DIREITO: Reputação e NPCs -->
+        <div class="panel">
+            <h2>🏆 Reputação</h2>
+            <div id="reputation-container"></div>
+
+            <h2>🧌 Criaturas Conhecidas</h2>
+            <div id="npcs-container"></div>
+        </div>
+    </div>
+
+    <!-- IMPORTAR LÓGICA DE JOGO -->
+    <script src="./logic/player.js"></script>
+    <script src="./logic/combat.js"></script>
+    <script src="./logic/questSystem.js"></script>
+    <script src="./logic/saveSystem.js"></script>
+    <script src="./logic/reputationSystem.js"></script>
+    <script src="./logic/gameBridge.js"></script>
+
+    <!-- SCRIPT PRINCIPAL DO TESTE -->
+    <script>
+        // Estado Global
+        let gameState = {
+            player: null,
+            questSystem: null,
+            repSystem: null,
+            saveSystem: null,
+            gameBridge: null,
+            combat: null,
+            currentBiome: "Amazônia",
+            npcs: {
+                curupira: new Object({
+                    id: "curupira",
+                    name: "Curupira",
+                    health: 80,
+                    maxHealth: 80,
+                    stats: { damage: 12, defense: 8 }
+                }),
+                saci: new Object({
+                    id: "saci",
+                    name: "Saci",
+                    health: 40,
+                    maxHealth: 40,
+                    stats: { damage: 8, defense: 5 }
+                }),
+                iara: new Object({
+                    id: "iara",
+                    name: "Iara",
+                    health: 90,
+                    maxHealth: 90,
+                    stats: { damage: 14, defense: 10 }
+                })
+            }
+        };
+
+        // Inicializar Jogo
+        function criarJogador() {
+            gameState.player = new Player("Aventureiro", "Amazônia");
+            gameState.questSystem = new QuestSystem();
+            gameState.repSystem = new ReputationSystem();
+            gameState.saveSystem = new SaveSystem();
+            gameState.gameBridge = new GameBridge();
+
+            // Registrar quests
+            gameState.questSystem.registerQuestTemplate({
+                id: "curupira_ajuda",
+                title: "O Enigma do Curupira",
+                biome: "Amazônia",
+                steps: [
+                    { description: "Encontre a pegada virada para trás", type: "coleta", targetId: "pegada", amount: 1 },
+                    { description: "Derrote os caçadores ilegais", type: "combate", targetId: "cacador", amount: 3 },
+                    { description: "Ofereça cachaça ao Curupira", type: "entrega", targetId: "cachaca", amount: 1 }
+                ],
+                rewards: { xp: 200, item: "fragmento_floresta" }
+            });
+
+            adicionarLog("✨ Novo jogo criado!", "success");
+            atualizarUI();
+            renderizarMundo();
+        }
+
+        function combarComNPC(npcId) {
+            if (!gameState.player) {
+                adicionarLog("❌ Crie um novo jogo primeiro!", "danger");
+                return;
+            }
+
+            const enemy = gameState.npcs[npcId];
+            if (!enemy) {
+                adicionarLog("❌ NPC não encontrado!", "danger");
+                return;
+            }
+
+            // Resetar saúde do inimigo
+            enemy.health = enemy.maxHealth;
+
+            gameState.combat = new Combat(gameState.player, enemy);
+            
+            adicionarLog(`⚔️ Iniciou combate com ${enemy.name}!`, "warn");
+            
+            // Simular 3 rodadas
+            for (let i = 0; i < 3; i++) {
+                const result = gameState.combat.executeRound();
+                if (result.roundEnd) {
+                    if (result.winner === "player") {
+                        adicionarLog(`🎉 Você venceu! ${enemy.name} foi derrotado!`, "success");
+                        gameState.player.addXp(50);
+                        gameState.repSystem.addReputation("floresta", 25);
+                    } else {
+                        adicionarLog(`💀 Você foi derrotado!`, "danger");
+                    }
+                    break;
+                } else {
+                    adicionarLog(`Rodada ${result.round}: Você tem ${result.playerHealth} HP, ${enemy.name} tem ${result.enemyHealth} HP`, "info");
+                }
+            }
+
+            atualizarUI();
+        }
+
+        function iniciarQuest() {
+            if (!gameState.player) {
+                adicionarLog("❌ Crie um novo jogo primeiro!", "danger");
+                return;
+            }
+
+            const result = gameState.questSystem.startQuest("curupira_ajuda");
+            if (result.success) {
+                adicionarLog(`📜 Quest iniciada: ${result.quest.title}`, "success");
+            } else {
+                adicionarLog(`❌ Erro: ${result.error}`, "danger");
+            }
+            atualizarUI();
+        }
+
+        function jogadorCurar() {
+            if (!gameState.player) return;
+            gameState.player.heal(20);
+            adicionarLog(`💚 Curado! Vida: ${gameState.player.health}/${gameState.player.maxHealth}`, "success");
+            atualizarUI();
+        }
+
+        function jogadorAumXp() {
+            if (!gameState.player) return;
+            const result = gameState.player.addXp(50);
+            adicionarLog(`⭐ +50 XP! Total: ${gameState.player.xp}`, "success");
+            if (result.leveledUp) {
+                adicionarLog(`🎉 Level Up! Agora você é nível ${gameState.player.level}!`, "success");
+            }
+            atualizarUI();
+        }
+
+        function salvarJogo() {
+            if (!gameState.player) return;
+            const gameData = {
+                version: "0.1.0",
+                playerData: gameState.player.serialize(),
+                questData: gameState.questSystem.getActiveQuests(),
+                inventoryData: gameState.player.inventory
+            };
+            gameState.saveSystem.save(gameData);
+            adicionarLog("💾 Jogo salvo com sucesso!", "success");
+        }
+
+        function carregarJogo() {
+            const result = gameState.saveSystem.load();
+            if (result.success) {
+                gameState.player = Player.deserialize(result.gameState.playerData);
+                adicionarLog(`📂 Jogo carregado! Bem-vindo de volta, ${gameState.player.name}!`, "success");
+                atualizarUI();
+            } else {
+                adicionarLog(`❌ Erro ao carregar: ${result.error}`, "danger");
+            }
+        }
+
+        function renderizarMundo() {
+            const biomes = [
+                { id: "amazonia", name: "🌿 Amazônia", creatures: "Curupira, Saci, Iara" },
+                { id: "cerrado", name: "🌾 Cerrado", creatures: "Lobisomem, Lobo Guará" },
+                { id: "caatinga", name: "🌄 Caatinga", creatures: "Boitatá, Cangaceiro" }
+            ];
+
+            const container = document.getElementById("world-map");
+            container.innerHTML = biomes.map(biome => `
+                <div class="biome" onclick="acessarBioma('${biome.id}')">
+                    <div class="biome-name">${biome.name}</div>
+                    <div class="biome-creatures">${biome.creatures}</div>
+                </div>
+            `).join("");
+        }
+
+        function acessarBioma(biomeId) {
+            const biomeNames = { amazonia: "Amazônia", cerrado: "Cerrado", caatinga: "Caatinga" };
+            gameState.currentBiome = biomeNames[biomeId];
+            if (gameState.player) {
+                gameState.player.biome = gameState.currentBiome;
+            }
+            adicionarLog(`🗺️ Você viajou para ${gameState.currentBiome}!`, "info");
+            atualizarUI();
+        }
+
+        function atualizarUI() {
+            if (!gameState.player) return;
+
+            // Status do jogador
+            document.getElementById("player-level").textContent = gameState.player.level;
+            document.getElementById("player-xp").textContent = gameState.player.xp;
+            document.getElementById("player-health").textContent = gameState.player.health;
+            document.getElementById("player-inventory").textContent = gameState.player.inventory.length;
+            document.getElementById("current-biome").textContent = gameState.player.biome;
+
+            // Barra de saúde
+            const healthPercent = (gameState.player.health / gameState.player.maxHealth) * 100;
+            const healthBar = document.getElementById("health-bar");
+            healthBar.style.width = healthPercent + "%";
+            healthBar.classList.toggle("danger", healthPercent < 30);
+            healthBar.textContent = `${gameState.player.health}/${gameState.player.maxHealth}`;
+
+            // Quests ativas
+            const questsContainer = document.getElementById("quests-container");
+            const activeQuests = gameState.questSystem.getActiveQuests();
+            if (activeQuests.length > 0) {
+                questsContainer.innerHTML = activeQuests.map(quest => `
+                    <div class="quest-item">
+                        <strong>${quest.title}</strong>
+                        <div style="font-size: 0.85em; color: #95a5a6; margin-top: 5px;">
+                            ${quest.steps.filter(s => s.completed).length}/${quest.steps.length} etapas
+                        </div>
+                    </div>
+                `).join("");
+            } else {
+                questsContainer.innerHTML = '<button onclick="iniciarQuest()" style="width: 100%;">📜 Iniciar Quest: O Enigma do Curupira</button>';
+            }
+
+            // Reputação
+            const repContainer = document.getElementById("reputation-container");
+            const allReps = gameState.repSystem.getAllReputation();
+            repContainer.innerHTML = Object.entries(allReps).map(([key, rep]) => `
+                <div class="reputation-faction">
+                    <div style="font-weight: bold; color: #f39c12;">${rep.name}</div>
+                    <div class="stat-bar" style="margin: 5px 0;">
+                        <div class="stat-fill" style="width: ${rep.progress}%; background: linear-gradient(90deg, #9b59b6, #8e44ad);"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: #bdc3c7;">
+                        ${rep.reputation}/${rep.maxReputation}
+                        <span class="faction-rank">(${rep.rank.title})</span>
+                    </div>
+                </div>
+            `).join("");
+
+            // NPCs
+            const npcsContainer = document.getElementById("npcs-container");
+            npcsContainer.innerHTML = Object.values(gameState.npcs).map(npc => `
+                <div class="npc-card">
+                    <strong>${npc.name}</strong>
+                    <div style="font-size: 0.8em; color: #95a5a6; margin: 5px 0;">
+                        HP: ${npc.health}/${npc.maxHealth}
+                    </div>
+                    <button onclick="combarComNPC('${npc.id}')" style="width: 100%; font-size: 0.8em;">Lutar</button>
+                </div>
+            `).join("");
+        }
+
+        function adicionarLog(message, type = "info") {
+            const logContainer = document.getElementById("log-container");
+            const logItem = document.createElement("div");
+            logItem.className = `log ${type}`;
+            logItem.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(logItem);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Inicializar ao carregar página
+        window.addEventListener("load", () => {
+            renderizarMundo();
+            adicionarLog("🎮 Folclore RPG iniciado!", "success");
+            adicionarLog("Clique em 'Novo Jogo' para começar!", "info");
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "pelo_lobisomem",
+  "name": "Pelo do Lobisomem",
+  "type": "material",
+  "rarity": "raro",
+  "description": "Um pelo grisalho de um homem maldito. Contém ecos de sua angústia humana e bravura animal.",
+  "stats": {
+    "damage": 8,
+    "defense": 5
+  }
+}

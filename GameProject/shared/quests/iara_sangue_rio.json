@@ -1,0 +1,13 @@
+{
+  "id": "iara_sangue_rio",
+  "title": "O Sangue do Rio",
+  "biome": "Amazônia",
+  "rewardFaction": "agua",
+  "rewardFactionAmount": 100,
+  "steps": [
+    { "description": "Colete água sagrada de 3 locais especiais", "type": "coleta", "targetId": "agua_sagrada", "amount": 3 },
+    { "description": "Derrote os pescadores ilegais que contaminam o rio", "type": "combate", "targetId": "pescador_ilegal", "amount": 5 },
+    { "description": "Fale com a Iara nas profundezas do rio", "type": "dialogo", "targetId": "iara", "amount": 1 }
+  ],
+  "rewards": { "xp": 200, "item": "perola_iara" }
+}

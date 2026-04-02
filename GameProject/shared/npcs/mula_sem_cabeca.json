@@ -1,0 +1,23 @@
+{
+  "id": "mula_sem_cabeca",
+  "name": "Mula-Sem-Cabeça",
+  "type": "creature",
+  "biome": "Amazônia",
+  "description": "A maldição de uma mulher que profanou a igreja: uma mula que galopa à noite cusindo fogo.",
+  "level": 8,
+  "stats": {
+    "health": 140,
+    "damage": 20,
+    "defense": 10,
+    "xp_reward": 450
+  },
+  "dialogue": {
+    "first_meeting": "Um intruso! Vou esmagá-lo!",
+    "in_combat": "HHIIIIII HHIIIIII (relinchos de fogo)",
+    "defeated": "Talvez a maldição finalmente... acabe...",
+    "quest_complete": "Sua compaixão me libertou dessa maldição. Obrigada."
+  },
+  "drops": [
+    "crin_mula_magica"
+  ]
+}

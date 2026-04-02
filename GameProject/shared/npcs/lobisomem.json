@@ -1,0 +1,23 @@
+{
+  "id": "lobisomem",
+  "name": "Lobisomem",
+  "type": "creature",
+  "biome": "Cerrado",
+  "description": "Homem amaldiçoado que se transforma em besta peluda nas noites de lua cheia.",
+  "level": 6,
+  "stats": {
+    "health": 100,
+    "damage": 16,
+    "defense": 9,
+    "xp_reward": 350
+  },
+  "dialogue": {
+    "first_meeting": "Vou tentar me controlar... mas é difícil...",
+    "in_combat": "ARRRRGH! NÃO POSSO PARAR!",
+    "defeated": "Talvez... talvez haja esperança para mim...",
+    "quest_complete": "Obrigado por me entender. Você é diferente."
+  },
+  "drops": [
+    "pelo_lobisomem"
+  ]
+}

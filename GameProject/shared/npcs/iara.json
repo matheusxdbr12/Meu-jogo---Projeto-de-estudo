@@ -1,0 +1,23 @@
+{
+  "id": "iara",
+  "name": "Iara",
+  "type": "creature",
+  "biome": "Amazônia",
+  "description": "Mãe d'água, sereia amazônica que protege os rios.",
+  "level": 6,
+  "stats": {
+    "health": 90,
+    "damage": 14,
+    "defense": 10,
+    "xp_reward": 300
+  },
+  "dialogue": {
+    "first_meeting": "Bem-vindo aos meus domínios, humano. Você vem em paz?",
+    "in_combat": "As águas reclamam vingança!",
+    "defeated": "Respeito... respeito sua força, viajante.",
+    "quest_complete": "Você compreende a magia das águas. Retorne quando quiser."
+  },
+  "drops": [
+    "fragmento_floresta"
+  ]
+}

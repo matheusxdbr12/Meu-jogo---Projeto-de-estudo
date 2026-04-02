@@ -1,0 +1,23 @@
+{
+  "id": "saci",
+  "name": "Saci",
+  "type": "creature",
+  "biome": "Amazônia",
+  "description": "Um menino negro com uma única perna, capaz de desaparecer em um redemoinho.",
+  "level": 3,
+  "stats": {
+    "health": 40,
+    "damage": 8,
+    "defense": 5,
+    "xp_reward": 150
+  },
+  "dialogue": {
+    "first_meeting": "Ahahaha! Um novo amigão para brincar!",
+    "in_combat": "Você nunca vai me pegar!",
+    "defeated": "Pelo menos você foi legal...",
+    "quest_complete": "Você merece um pouco da minha sorte!"
+  },
+  "drops": [
+    "fragmento_floresta"
+  ]
+}

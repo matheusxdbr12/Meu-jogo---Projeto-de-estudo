@@ -1,0 +1,11 @@
+{
+  "id": "perola_iara",
+  "name": "Pérola da Iara",
+  "type": "material",
+  "rarity": "épico",
+  "description": "Uma pérola brilhante que sai do coração das águas. Respira junto com os rios.",
+  "stats": {
+    "defense": 15,
+    "water_affinity": 50
+  }
+}

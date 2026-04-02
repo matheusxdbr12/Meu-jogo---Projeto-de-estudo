@@ -1,0 +1,11 @@
+{
+  "id": "curupira_ajuda",
+  "title": "O Enigma do Curupira",
+  "biome": "Amazônia",
+  "steps": [
+    { "description": "Encontre a pegada virada para trás", "type": "coleta", "targetId": "pegada", "amount": 1 },
+    { "description": "Derrote os caçadores ilegais", "type": "combate", "targetId": "cacador", "amount": 3 },
+    { "description": "Ofereça cachaça ao Curupira", "type": "entrega", "targetId": "cachaca", "amount": 1 }
+  ],
+  "rewards": { "xp": 200, "item": "fragmento_floresta" }
+}
